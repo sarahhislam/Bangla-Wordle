@@ -1,0 +1,275 @@
+<!---
+-One wordle for now which is Banglish (Bangla-English)
+-make the words of the constant variable to dynamic
+-keep the colors the same, like the OG verision
+-Maybe add in squares for the guesses?
+-Don't worry about the background
+-change the wordsZs
+-End of day friday
+- display the actual rows, tough to know the guesses
+-have it match the website 
+-have the enter field match eveything else that was built, early 200s feel at the moment
+-make the words:
+                -start with bangla wordle with bangla letters, bangelish
+                -hardest thing first which is the bangla verision 
+                -WHOLE THING IN BANGLA
+                -textbook language
+                                  -how do we add in bangla letters?
+                                  -can we hv a bangla keyboard pop up? 
+                                  -5K on mobile, go mobile first
+                                  -add in a keyboard on the screen
+                                  -make it easy to use on mobile
+                                  -make the letters clickable
+!-->
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>বাংলাদেশ ওয়ার্ডল <!-- Bangladesh Wordle --></title>
+
+  <!-- ✅ Google Font for Bangla letters -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* --- General page styling --- */
+    body {
+      font-family: 'Noto Sans Bengali', sans-serif;
+      background-color: #f0f8ff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      font-size: 2em;
+      color: #007a3d;
+      margin-top: 20px;
+    }
+
+    p {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    /* --- Game board --- */
+    #board {
+      display: grid;
+      justify-content: center;
+      grid-template-rows: repeat(6, auto);
+      gap: 10px;
+      margin: 20px auto;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 70px);
+      gap: 5px;
+    }
+
+    .square {
+      width: 70px;
+      height: 70px;
+      border: 2px solid #999;
+      font-size: 30px;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: white;
+      border-radius: 10px;
+    }
+
+    /* --- Colors for results --- */
+    .correct { background-color: #6aaa64; color: white; } /* ✅ Green */
+    .present { background-color: #c9b458; color: white; } /* 🟨 Yellow */
+    .absent { background-color: #787c7e; color: white; } /* ⬜ Gray */
+
+    /* --- Keyboard layout --- */
+    #keyboard {
+      margin-top: 20px;
+    }
+
+    .key-row { margin: 5px; }
+
+    .key {
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 20px;
+      margin: 3px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background-color: #ddd;
+      cursor: pointer;
+    }
+
+    .key:hover {
+      background-color: #ccc;
+    }
+
+    /* --- Message display --- */
+    #message {
+      margin-top: 20px;
+      font-size: 1.2em;
+      color: #007a3d;
+    }
+
+    #guess-input {
+      margin-top: 20px;
+      font-size: 1.2em;
+      padding: 8px;
+    }
+
+    #submit-btn {
+      padding: 10px 20px;
+      margin-left: 5px;
+      font-size: 1em;
+      background-color: #007a3d;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>বাংলাদেশ ওয়ার্ডল <!-- Bangladesh Wordle --></h1>
+  <p>৫ অক্ষরের বাংলা শব্দটি অনুমান করুন! <!-- Guess the 5-letter Bangla word! --> <br> আপনার কাছে ৬টি সুযোগ আছে। <!-- You have 6 tries. --></p>
+
+  <div id="board"></div>
+
+  <input id="guess-input" type="text" maxlength="5" placeholder="এখানে লিখুন... <!-- Type here... -->" />
+  <button id="submit-btn">জমা দিন <!-- Submit --></button>
+
+  <div id="message"></div>
+
+  <!-- --- On-screen Bangla keyboard --- -->
+  <div id="keyboard">
+    <div class="key-row">
+      <button class="key" data-key="অ">অ <!-- A --></button>
+      <button class="key" data-key="আ">আ <!-- Aa --></button>
+      <button class="key" data-key="ই">ই <!-- I --></button>
+      <button class="key" data-key="উ">উ <!-- U --></button>
+      <button class="key" data-key="এ">এ <!-- E --></button>
+      <button class="key" data-key="ও">ও <!-- O --></button>
+    </div>
+    <div class="key-row">
+      <button class="key" data-key="ক">ক <!-- Ka --></button>
+      <button class="key" data-key="খ">খ <!-- Kha --></button>
+      <button class="key" data-key="গ">গ <!-- Ga --></button>
+      <button class="key" data-key="চ">চ <!-- Cha --></button>
+      <button class="key" data-key="জ">জ <!-- Ja --></button>
+      <button class="key" data-key="ট">ট <!-- Ta --></button>
+      <button class="key" data-key="ড">ড <!-- Da --></button>
+    </div>
+    <div class="key-row">
+      <button class="key" data-key="ENTER">ENTER <!-- Submit Guess --></button>
+      <button class="key" data-key="⌫">⌫ <!-- Backspace --></button>
+    </div>
+  </div>
+
+  <script>
+    // --- Bengali 5-letter words (expand this list as you like) ---
+    const WORDS = [
+      "বাংলা", // Bangla
+      "নদীটি", // The river
+      "মানুষ", // Human
+      "চিনি",  // Sugar
+      "মধুর",  // Sweet
+      "মাটি",  // Soil
+      "গাছপা", // Plants
+      "বইটি",  // The book
+      "প্রাণী", // Animal
+      "পথিক"   // Traveler
+    ];
+
+    // --- Pick a random target word ---
+    const TARGET = WORDS[Math.floor(Math.random() * WORDS.length)];
+    const MAX_GUESSES = 6;
+
+    let currentRow = 0;
+    const board = document.getElementById("board");
+
+    // --- Create empty 6x5 grid (like Wordle) ---
+    for (let i = 0; i < MAX_GUESSES; i++) {
+      const row = document.createElement("div");
+      row.className = "row";
+      for (let j = 0; j < 5; j++) {
+        const square = document.createElement("div");
+        square.className = "square";
+        row.appendChild(square);
+      }
+      board.appendChild(row);
+    }
+
+    const input = document.getElementById("guess-input");
+    const submitBtn = document.getElementById("submit-btn");
+    const message = document.getElementById("message");
+
+    // --- Handle when user clicks submit ---
+    submitBtn.addEventListener("click", handleGuess);
+
+    function handleGuess() {
+      const guess = input.value.normalize("NFC").trim(); // Normalize Unicode for Bangla
+
+      // Check if it's 5 letters
+      if (guess.length !== 5) {
+        message.innerText = "শব্দটি ৫ অক্ষরের হতে হবে!"; // The word must be 5 letters!
+        return;
+      }
+
+      // Check if it's a valid word
+      if (!WORDS.includes(guess)) {
+        message.innerText = "অজানা শব্দ!"; // Unknown word!
+        return;
+      }
+
+      const row = board.children[currentRow];
+      for (let i = 0; i < 5; i++) {
+        const square = row.children[i];
+        square.textContent = guess[i];
+
+        // Check letter positions
+        if (guess[i] === TARGET[i]) {
+          square.classList.add("correct"); // ✅ Letter in correct position
+        } else if (TARGET.includes(guess[i])) {
+          square.classList.add("present"); // 🟨 Letter exists in word
+        } else {
+          square.classList.add("absent");  // ⬜ Letter not in word
+        }
+      }
+
+      if (guess === TARGET) {
+        message.innerText = "🎉 আপনি জিতেছেন!"; // You won!
+        input.disabled = true;
+        submitBtn.disabled = true;
+      } else if (currentRow === MAX_GUESSES - 1) {
+        message.innerText = `❌ আপনার সুযোগ শেষ। শব্দটি ছিল: ${TARGET}`; 
+        // You’re out of tries. The word was: ...
+        input.disabled = true;
+        submitBtn.disabled = true;
+      } else {
+        currentRow++;
+        input.value = "";
+      }
+    }
+
+    // --- On-screen keyboard functionality ---
+    const keys = document.querySelectorAll(".key");
+    keys.forEach(key => {
+      key.addEventListener("click", () => {
+        const keyValue = key.dataset.key;
+        if (keyValue === "ENTER") {
+          handleGuess(); // Submit
+        } else if (keyValue === "⌫") {
+          input.value = input.value.slice(0, -1); // Delete last character
+        } else {
+          input.value += keyValue; // Add clicked Bangla letter
+        }
+      });
+    });
+  </script>
+</body>
+</html>
