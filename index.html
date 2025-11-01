@@ -27,249 +27,441 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>বাংলাদেশ ওয়ার্ডল <!-- Bangladesh Wordle --></title>
-
-  <!-- ✅ Google Font for Bangla letters -->
+  <title>বাংলা ওয়ার্ডল</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
-
   <style>
-    /* --- General page styling --- */
-    body {
-      font-family: 'Noto Sans Bengali', sans-serif;
-      background-color: #f0f8ff;
-      text-align: center;
-      margin: 0;
-      padding: 0;
-    }
-
-    h1 {
-      font-size: 2em;
-      color: #007a3d;
-      margin-top: 20px;
-    }
-
-    p {
-      color: #333;
-      margin-bottom: 10px;
-    }
-
-    /* --- Game board --- */
-    #board {
-      display: grid;
-      justify-content: center;
-      grid-template-rows: repeat(6, auto);
-      gap: 10px;
-      margin: 20px auto;
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: repeat(5, 70px);
-      gap: 5px;
-    }
-
-    .square {
-      width: 70px;
-      height: 70px;
-      border: 2px solid #999;
-      font-size: 30px;
-      font-weight: bold;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background-color: white;
-      border-radius: 10px;
-    }
-
-    /* --- Colors for results --- */
-    .correct { background-color: #6aaa64; color: white; } /* ✅ Green */
-    .present { background-color: #c9b458; color: white; } /* 🟨 Yellow */
-    .absent { background-color: #787c7e; color: white; } /* ⬜ Gray */
-
-    /* --- Keyboard layout --- */
-    #keyboard {
-      margin-top: 20px;
-    }
-
-    .key-row { margin: 5px; }
-
-    .key {
-      font-family: 'Noto Sans Bengali', sans-serif;
-      font-size: 20px;
-      margin: 3px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: none;
-      background-color: #ddd;
-      cursor: pointer;
-    }
-
-    .key:hover {
-      background-color: #ccc;
-    }
-
-    /* --- Message display --- */
-    #message {
-      margin-top: 20px;
-      font-size: 1.2em;
-      color: #007a3d;
-    }
-
-    #guess-input {
-      margin-top: 20px;
-      font-size: 1.2em;
-      padding: 8px;
-    }
-
-    #submit-btn {
-      padding: 10px 20px;
-      margin-left: 5px;
-      font-size: 1em;
-      background-color: #007a3d;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
+    body { margin:0; font-family:'Noto Sans Bengali', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#F6E8D0; color:#0f172a; }
+    .container { max-width: 860px; margin: 0 auto; padding: 16px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0 0; }
+    header h1 { font-size:22px; margin:0; letter-spacing:.3px; }
+    .mode-pill { padding:6px 10px; border:1px solid #e5e7eb; border-radius:999px; background:#f6e8d087; font-size:13px; }
+    .widget-frame { margin-top:8px; border:1px solid #e5e7eb; border-radius:12px; background:#f6e8d0d5; padding:10px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+    bangla-wordle { display:block; }
+    a.small { font-size:12px; color:#334155; text-decoration:underline; }
   </style>
 </head>
-
 <body>
-  <h1>বাংলাদেশ ওয়ার্ডল <!-- Bangladesh Wordle --></h1>
-  <p>৫ অক্ষরের বাংলা শব্দটি অনুমান করুন! <!-- Guess the 5-letter Bangla word! --> <br> আপনার কাছে ৬টি সুযোগ আছে। <!-- You have 6 tries. --></p>
-
-  <div id="board"></div>
-
-  <input id="guess-input" type="text" maxlength="5" placeholder="এখানে লিখুন... <!-- Type here... -->" />
-  <button id="submit-btn">জমা দিন <!-- Submit --></button>
-
-  <div id="message"></div>
-
-  <!-- --- On-screen Bangla keyboard --- -->
-  <div id="keyboard">
-    <div class="key-row">
-      <button class="key" data-key="অ">অ <!-- A --></button>
-      <button class="key" data-key="আ">আ <!-- Aa --></button>
-      <button class="key" data-key="ই">ই <!-- I --></button>
-      <button class="key" data-key="উ">উ <!-- U --></button>
-      <button class="key" data-key="এ">এ <!-- E --></button>
-      <button class="key" data-key="ও">ও <!-- O --></button>
+  <div class="container">
+    <header>
+      <h1 class="text-center">বাংলা ওয়ার্ডল</h1>
+    </header>
+    <div class="widget-frame">
+      <!-- Set desired length via len="3" or len="4" (default 4) -->
+      <bangla-wordle mode="practice" len="4"></bangla-wordle>
     </div>
-    <div class="key-row">
-      <button class="key" data-key="ক">ক <!-- Ka --></button>
-      <button class="key" data-key="খ">খ <!-- Kha --></button>
-      <button class="key" data-key="গ">গ <!-- Ga --></button>
-      <button class="key" data-key="চ">চ <!-- Cha --></button>
-      <button class="key" data-key="জ">জ <!-- Ja --></button>
-      <button class="key" data-key="ট">ট <!-- Ta --></button>
-      <button class="key" data-key="ড">ড <!-- Da --></button>
-    </div>
-    <div class="key-row">
-      <button class="key" data-key="ENTER">ENTER <!-- Submit Guess --></button>
-      <button class="key" data-key="⌫">⌫ <!-- Backspace --></button>
-    </div>
+    <p><a class="small" href="./words.json" target="_blank">Open words.json</a></p>
   </div>
 
-  <script>
-    // --- Bengali 5-letter words (expand this list as you like) ---
-    const WORDS = [
-      "বাংলা", // Bangla
-      "নদীটি", // The river
-      "মানুষ", // Human
-      "চিনি",  // Sugar
-      "মধুর",  // Sweet
-      "মাটি",  // Soil
-      "গাছপা", // Plants
-      "বইটি",  // The book
-      "প্রাণী", // Animal
-      "পথিক"   // Traveler
-    ];
-
-    // --- Pick a random target word ---
-    const TARGET = WORDS[Math.floor(Math.random() * WORDS.length)];
-    const MAX_GUESSES = 6;
-
-    let currentRow = 0;
-    const board = document.getElementById("board");
-
-    // --- Create empty 6x5 grid (like Wordle) ---
-    for (let i = 0; i < MAX_GUESSES; i++) {
-      const row = document.createElement("div");
-      row.className = "row";
-      for (let j = 0; j < 5; j++) {
-        const square = document.createElement("div");
-        square.className = "square";
-        row.appendChild(square);
+  <template id="tpl-wordle">
+    <style>
+      :host {
+        --w-bg:#ffffff; --w-fg:#111827; --w-border:#e5e7eb;
+        --w-green:#16a34a; --w-yellow:#eab308; --w-gray:#6b7280;
+        --w-key:#e5e7eb; --w-key-fg:#111827; --w-key-hover:#d1d5db;
+        --w-radius:12px; --sq-size:64px; --sq-font:30px; --sq-gap:8px; --kb-gap:6px; --anim-ms:640ms;
+        display:block; font-family:'Noto Sans Bengali', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color:var(--w-fg);
       }
-      board.appendChild(row);
+      .topbar{ display:flex; align-items:center; justify-content:space-between; padding:8px 6px 6px; }
+      .title{ font-size:18px; font-weight:700; }
+      .controls{ display:inline-flex; gap:8px; align-items:center; flex-wrap: wrap; }
+      .btn{ border:1px solid var(--w-border); background:#fff; color:#111827; padding:6px 10px; border-radius:8px; font-size:13px; cursor:pointer; transition:background .15s ease, transform .04s ease; user-select:none; }
+      .btn:hover{ background:#f9fafb; }
+      .btn:active{ transform:translateY(1px); }
+      .toggle { display:inline-flex; align-items:center; gap:6px; font-size:13px; }
+      .toggle input { transform: translateY(1px); }
+
+      .compose { display:flex; gap:6px; align-items:center; padding:8px 6px 4px; }
+      .compose input {
+        flex:1; min-width: 0; border:1px solid var(--w-border); border-radius:8px; padding:10px 12px; font-size:16px; font-family: inherit;
+      }
+      .compose .commit { font-size:16px; font-weight:700; }
+
+      .board{ display:grid; justify-content:center; grid-template-rows:repeat(6,auto); gap:var(--sq-gap); margin:6px auto 10px; padding:0 6px; min-height: 440px; }
+      .row{ display:grid; grid-template-columns: repeat(var(--cols,4), var(--sq-size)); gap: var(--sq-gap); justify-content:center; }
+      .sq{
+        width:var(--sq-size); height:var(--sq-size); border:2px solid #cbd5e1; border-radius:10px;
+        font-size:var(--sq-font); font-weight:700; background:#fff; display:flex; align-items:center; justify-content:center;
+        line-height:1.15; white-space:nowrap; overflow:visible; text-rendering:optimizeLegibility; backface-visibility:hidden; transform-style:preserve-3d;
+        user-select: text;
+      }
+      .sq.filled{ border-color:#94a3b8; }
+      .sq.correct{ background:var(--w-green); color:#fff; border-color:transparent; }
+      .sq.present{ background:var(--w-yellow); color:#fff; border-color:transparent; }
+      .sq.absent{  background:var(--w-gray);  color:#fff; border-color:transparent; }
+
+      .flip{ animation: flip var(--anim-ms) ease forwards; }
+      @keyframes flip{ 0%{transform:rotateX(0)} 49%{transform:rotateX(90deg)} 50%{transform:rotateX(90deg)} 100%{transform:rotateX(0)} }
+
+      .message{ text-align:center; min-height:28px; font-size:15px; padding:6px 8px; color:#065f46; }
+
+      .keyboard{ display:grid; gap:var(--kb-gap); margin:10px auto 2px; padding:0 6px 8px; max-width: 620px; }
+      .krow{ display:grid; grid-auto-flow:column; gap:var(--kb-gap); justify-content:center; }
+      .key{
+        background:var(--w-key); color:var(--w-key-fg); border:1px solid var(--w-border); border-radius:10px;
+        padding:10px 12px; font-size:18px; line-height:1; cursor:pointer; user-select:none; touch-action:manipulation;
+        transition: background .12s ease, transform .05s ease;
+      }
+      .key:hover{ background:var(--w-key-hover); }
+      .key:active{ transform: translateY(1px); }
+      .key.control{ font-weight:700; font-size:14px; }
+
+      .modal-backdrop{ position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:center; justify-content:center; z-index:50; }
+      .modal{ background:#fff; border-radius:var(--w-radius); padding:14px; width:min(92vw,420px); border:1px solid var(--w-border); box-shadow:0 8px 24px rgba(0,0,0,.18); }
+      .modal h3{ margin:0 0 8px; font-size:18px; }
+      .modal p{ margin:6px 0 10px; font-size:14px; color:#374151; }
+      .modal .actions{ display:flex; gap:8px; justify-content:flex-end; }
+
+      @media (max-width: 420px){ :host{ --sq-size:56px; --sq-font:28px; --sq-gap:6px; } .key{ padding:10px; font-size:17px; } }
+      @media (max-width: 360px){ :host{ --sq-size:50px; --sq-font:26px; --sq-gap:6px; } .key{ padding:9px; font-size:16px; } }
+    </style>
+
+    <div class="topbar">
+      <div class="title">বাংলা ওয়ার্ডল</div>
+      <div class="controls">
+        <label class="toggle"><input id="toggle-avro" type="checkbox" checked> Avro phonetic</label>
+        <button class="btn" id="btn-practice">নতুন গেম</button>
+        <button class="btn" id="btn-stats">স্ট্যাটস</button>
+      </div>
+    </div>
+
+    <div class="compose">
+      <input id="compose" type="text" placeholder="বাংলা লিখুন বা English → Bangla (Avro)" inputmode="text" autocomplete="off" spellcheck="false" />
+      <button class="btn commit" id="btn-commit">✅</button>
+    </div>
+
+    <div class="board" part="board" aria-label="game board" role="application"></div>
+    <div class="message" id="msg" aria-live="polite"></div>
+
+    <div class="keyboard" part="keyboard" aria-label="on-screen keyboard"></div>
+
+    <div class="modal-backdrop" id="backdrop">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="modal-title"></h3>
+        <p id="modal-text"></p>
+        <div class="actions">
+          <button class="btn" id="btn-share">শেয়ার</button>
+          <button class="btn" id="btn-again">আবার খেলুন</button>
+          <button class="btn" id="btn-close">বন্ধ</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script type="module">
+    const segBN = new Intl.Segmenter('bn', { granularity: 'grapheme' });
+    const toNFC = s => (s || '').normalize('NFC');
+    const G = s => [...segBN.segment(toNFC(s))].map(x => x.segment);
+
+    const VIRAMA = "্";
+    const YA_PHALA = "্য";
+    const RA_PHALA = "্র";
+
+    function translitLatinToBangla(latin){
+      latin = (latin || '').toLowerCase();
+      let out = '', i = 0;
+      const isAlpha = c => /[a-z]/.test(c);
+      const peek = n => latin.slice(i, i+n);
+
+      const triCons = { 'chh':'ছ' };
+      const diCons  = { 'kh':'খ','gh':'ঘ','ch':'চ','jh':'ঝ','ph':'ফ','bh':'ভ','th':'থ','dh':'ধ','sh':'শ','ng':'ঙ' };
+      const siCons  = { k:'ক', g:'গ', j:'জ', t:'ত', d:'দ', n:'ন', p:'প', b:'ব', m:'ম', y:'য', r:'র', l:'ল', s:'স', h:'হ', z:'জ', f:'ফ', v:'ভ', w:'ও', x:'ক্স' };
+
+      const vowPairs = { 'oi':{ind:'ঐ',mat:'ৈ'}, 'ou':{ind:'ঔ',mat:'ৌ'}, 'ii':{ind:'ঈ',mat:'ী'}, 'ee':{ind:'ঈ',mat:'ী'}, 'uu':{ind:'ঊ',mat:'ূ'}, 'oo':{ind:'ঊ',mat:'ূ'}, 'ri':{ind:'ঋ',mat:'ৃ'} };
+      const vowSingle= { a:{ind:'আ',mat:'া'}, i:{ind:'ই',mat:'ি'}, u:{ind:'উ',mat:'ু'}, e:{ind:'এ',mat:'ে'}, o:{ind:'ও',mat:'ো'} };
+
+      const isConsonantLatin = c => !!siCons[c];
+      const isVowelStart = (s) => vowPairs[s.slice(0,2)] || vowSingle[s[0]];
+
+      let prevWasConsonant = false;
+      while (i < latin.length){
+        if (!isAlpha(latin[i])){ out += latin[i++]; prevWasConsonant=false; continue; }
+
+        // Repha (word/cluster start): r + consonant
+        if (latin[i]==='r' && isConsonantLatin(latin[i+1]||'')){
+          out += 'র' + VIRAMA;
+          i += 1;
+          prevWasConsonant = false;
+          continue;
+        }
+
+        // Consonant
+        let cons=null, len=0;
+        if (triCons[peek(3)]){ cons=triCons[peek(3)]; len=3; }
+        else if (diCons[peek(2)]){ cons=diCons[peek(2)]; len=2; }
+        else if (siCons[peek(1)]){ cons=siCons[peek(1)]; len=1; }
+
+        if (cons){
+          if (prevWasConsonant) out += VIRAMA;
+          out += cons; i += len; prevWasConsonant = true;
+
+          // yaphala: cons + y
+          if (latin[i]==='y'){ out += YA_PHALA; i += 1; prevWasConsonant=true; }
+
+          // rafala: cons + r + (vowel|end)
+          if (latin[i]==='r' && (!latin[i+1] || isVowelStart(latin.slice(i+1)))){
+            out += RA_PHALA; i += 1; prevWasConsonant=true;
+          }
+          continue;
+        }
+
+        // Nasals
+        const pair = peek(2);
+        if (pair==='ng'){ out += 'ং'; i+=2; prevWasConsonant=false; continue; }
+        if (pair==='ny'){ out += 'ঞ'; i+=2; prevWasConsonant=false; continue; }
+
+        // Vowel
+        let vow=null, vlen=0;
+        if (vowPairs[peek(2)]){ vow=vowPairs[peek(2)]; vlen=2; }
+        else if (vowSingle[peek(1)]){ vow=vowSingle[peek(1)]; vlen=1; }
+        if (vow){
+          if (prevWasConsonant) out += vow.mat; else out += vow.ind;
+          prevWasConsonant=false; i += vlen; continue;
+        }
+
+        out += latin[i]; i++; prevWasConsonant=false;
+      }
+      return toNFC(out);
     }
 
-    const input = document.getElementById("guess-input");
-    const submitBtn = document.getElementById("submit-btn");
-    const message = document.getElementById("message");
+    class BanglaWordle extends HTMLElement {
+      static get observedAttributes(){ return ['mode','len']; }
+      constructor(){
+        super();
+        this.attachShadow({ mode:'open' });
+        this.shadowRoot.appendChild(document.getElementById('tpl-wordle').content.cloneNode(true));
+        this.$board = this.shadowRoot.querySelector('.board');
+        this.$kb = this.shadowRoot.querySelector('.keyboard');
+        this.$msg = this.shadowRoot.querySelector('#msg');
+        this.$compose = this.shadowRoot.querySelector('#compose');
+        this.$commit = this.shadowRoot.querySelector('#btn-commit');
+        this.$backdrop = this.shadowRoot.querySelector('#backdrop');
+        this.$modalTitle = this.shadowRoot.querySelector('#modal-title');
+        this.$modalText = this.shadowRoot.querySelector('#modal-text');
+        this.$btnAgain = this.shadowRoot.querySelector('#btn-again');
+        this.$btnShare = this.shadowRoot.querySelector('#btn-share');
+        this.$btnClose = this.shadowRoot.querySelector('#btn-close');
+        this.$btnPractice = this.shadowRoot.querySelector('#btn-practice');
+        this.$toggleAvro = this.shadowRoot.querySelector('#toggle-avro');
 
-    // --- Handle when user clicks submit ---
-    submitBtn.addEventListener("click", handleGuess);
+        this.mode = this.getAttribute('mode') || 'practice';
+        this.cols = parseInt(this.getAttribute('len') || '4', 10); // 3 or 4
+        this.maxRows = 6;
+        this.resetState();
 
-    function handleGuess() {
-      const guess = input.value.normalize("NFC").trim(); // Normalize Unicode for Bangla
-
-      // Check if it's 5 letters
-      if (guess.length !== 5) {
-        message.innerText = "শব্দটি ৫ অক্ষরের হতে হবে!"; // The word must be 5 letters!
-        return;
+        this.$btnPractice.addEventListener('click', () => this.resetGame());
+        this.shadowRoot.querySelector('#btn-stats').addEventListener('click', () => this.showStats());
       }
 
-      // Check if it's a valid word
-      if (!WORDS.includes(guess)) {
-        message.innerText = "অজানা শব্দ!"; // Unknown word!
-        return;
+      attributeChangedCallback(n,o,v){
+        if (n==='len' && v && parseInt(v,10)!==this.cols){ this.cols = parseInt(v,10); this.resetGame(); }
       }
 
-      const row = board.children[currentRow];
-      for (let i = 0; i < 5; i++) {
-        const square = row.children[i];
-        square.textContent = guess[i];
+      connectedCallback(){
+        this.style.setProperty('--cols', String(this.cols));
+        this.renderBoard();
+        this.renderKeyboard();
+        this.addEventListeners();
+        this.loadWords().then(()=> this.resetGame());
+        this.setAttribute('tabindex','0');
+      }
 
-        // Check letter positions
-        if (guess[i] === TARGET[i]) {
-          square.classList.add("correct"); // ✅ Letter in correct position
-        } else if (TARGET.includes(guess[i])) {
-          square.classList.add("present"); // 🟨 Letter exists in word
-        } else {
-          square.classList.add("absent");  // ⬜ Letter not in word
+      resetState(){
+        this.target=''; this.gTarget=[]; this.row=0; this.isOver=false; this.currentInput=''; this.guesses=[];
+      }
+
+      async loadWords(){
+        try{
+          const res = await fetch('words.json');
+          const data = await res.json();
+          this.wordsByLen = {};
+          for (const key of Object.keys(data)){
+            const want = parseInt(key,10);
+            if (![3,4].includes(want)) continue;
+            this.wordsByLen[want] = (data[key]||[]).map(toNFC).filter(w => G(w).length === want);
+          }
+        }catch(e){
+          console.error('Failed to load words.json', e);
+          this.wordsByLen = { 4: [] };
         }
       }
 
-      if (guess === TARGET) {
-        message.innerText = "🎉 আপনি জিতেছেন!"; // You won!
-        input.disabled = true;
-        submitBtn.disabled = true;
-      } else if (currentRow === MAX_GUESSES - 1) {
-        message.innerText = `❌ আপনার সুযোগ শেষ। শব্দটি ছিল: ${TARGET}`; 
-        // You’re out of tries. The word was: ...
-        input.disabled = true;
-        submitBtn.disabled = true;
-      } else {
-        currentRow++;
-        input.value = "";
+      addEventListeners(){
+        this.shadowRoot.addEventListener('keydown', (e) => {
+          if (this.isOver) return;
+          if (e.key === 'Enter') this.onEnter();
+          if (e.key === 'Backspace') this.onBackspace();
+        });
+        this.$compose.addEventListener('input', () => this.onComposeInput());
+        this.$compose.addEventListener('paste', (e) => this.onPaste(e));
+        this.$commit.addEventListener('click', () => this.onEnter());
+        this.$board.addEventListener('paste', (e) => this.onPaste(e));
+        this.$board.addEventListener('copy', (e) => this.onCopy(e));
+        this.$btnAgain.addEventListener('click', () => { this.hideModal(); this.resetGame(); });
+        this.$btnShare.addEventListener('click', () => this.shareResult());
+        this.$btnClose.addEventListener('click', () => this.hideModal());
+      }
+
+      renderBoard(){
+        this.$board.innerHTML = '';
+        for (let r=0; r<this.maxRows; r++){
+          const row = document.createElement('div'); row.className='row'; row.style.setProperty('--cols', String(this.cols));
+          for (let c=0; c<this.cols; c++){ const sq=document.createElement('div'); sq.className='sq'; row.appendChild(sq); }
+          this.$board.appendChild(row);
+        }
+      }
+
+      renderKeyboard(){
+        this.$kb.innerHTML = '';
+        const rows = [
+          ["অ","আ","ই","ঈ","উ","ঊ","ঋ","এ","ঐ","ও","ঔ"],
+          ["ক","খ","গ","ঘ","ঙ","চ","ছ","জ","ঝ","ঞ"],
+          ["ট","ঠ","ড","ঢ","ণ","ত","থ","দ","ধ","ন"],
+          ["প","ফ","ব","ভ","ম","য","র","ল","শ","ষ","স","হ","য়","ড়","ঢ়"],
+          ["া","ি","ী","ু","ূ","ে","ৈ","ো","ৌ","ৃ","্","ঁ","ং","ঃ"],
+          ["ENTER","⌫"]
+        ];
+        rows.forEach(r => {
+          const line = document.createElement('div'); line.className='krow';
+          r.forEach(k => {
+            const btn = document.createElement('button'); btn.className='key'; btn.textContent = k;
+            if (k==='ENTER' || k==='⌫') btn.classList.add('control');
+            btn.addEventListener('click', () => this.onKey(k));
+            line.appendChild(btn);
+          });
+          this.$kb.appendChild(line);
+        });
+      }
+
+      resetGame(){
+        this.resetState();
+        this.renderBoard();
+        const pool = (this.wordsByLen && this.wordsByLen[this.cols] && this.wordsByLen[this.cols].length)
+          ? this.wordsByLen[this.cols]
+          : [];
+        if (pool.length){
+          this.target = pool[Math.floor(Math.random()*pool.length)];
+        } else {
+          this.target = (this.cols === 3) ? "দৌড়ানো".normalize('NFC').match(/./gu).slice(0,3).join('') : "উপবাস";
+          const g = G(this.target).slice(0,this.cols); this.target = g.join('');
+        }
+        this.gTarget = G(this.target);
+        this.$msg.textContent = '';
+        this.$compose.value = '';
+      }
+
+      onComposeInput(){
+        let val = this.$compose.value;
+        const onlyLatin = /^[A-Za-z\s]+$/.test(val);
+        if (this.$toggleAvro.checked && onlyLatin){ val = translitLatinToBangla(val); }
+        const g = G(val).slice(0,this.cols);
+        this.currentInput = g.join('');
+        this.paintCurrentRow(g);
+      }
+      onPaste(e){
+        e.preventDefault();
+        let text = (e.clipboardData || window.clipboardData).getData('text');
+        const onlyLatin = /^[A-Za-z\s]+$/.test(text);
+        if (this.$toggleAvro.checked && onlyLatin){ text = translitLatinToBangla(text); }
+        const norm = toNFC(text.trim());
+        const g = G(norm).slice(0,this.cols);
+        this.currentInput = g.join('');
+        this.$compose.value = this.currentInput;
+        this.paintCurrentRow(g);
+      }
+      onCopy(e){
+        const rowEl = this.$board.children[this.row];
+        const chars = [];
+        for (let i=0;i<this.cols;i++){ const t=rowEl.children[i].textContent; if (t) chars.push(t); }
+        const word = toNFC(chars.join(''));
+        if (!word) return;
+        e.preventDefault();
+        e.clipboardData.setData('text/plain', word);
+        this.note("কপি হয়েছে।");
+      }
+      onKey(k){
+        if (this.isOver) return;
+        if (k==='ENTER') return this.onEnter();
+        if (k==='⌫') return this.onBackspace();
+        const next = toNFC(this.$compose.value + k);
+        this.$compose.value = next;
+        this.onComposeInput();
+      }
+      onBackspace(){
+        const arr = Array.from(this.$compose.value);
+        arr.pop();
+        this.$compose.value = toNFC(arr.join(''));
+        this.onComposeInput();
+      }
+      onEnter(){
+        const gGuess = G(this.currentInput);
+        if (gGuess.length !== this.cols) { this.note(`শব্দটি ${this.cols} দৃশ্যমান অক্ষরের হতে হবে!`); return; }
+        const guess = toNFC(this.currentInput);
+
+        const allowed = (this.wordsByLen && this.wordsByLen[this.cols]) ? this.wordsByLen[this.cols] : null;
+        if (allowed && allowed.length && !allowed.includes(guess)){ this.note("অজানা শব্দ!"); return; }
+
+        this.revealRow(gGuess, this.gTarget).then(() => {
+          this.guesses.push(gGuess);
+          if (guess === this.target) this.gameOver(true);
+          else if (this.row === this.maxRows - 1) this.gameOver(false);
+          else { this.row++; this.currentInput=''; this.$compose.value=''; this.note(''); }
+        });
+      }
+      paintCurrentRow(gArr){
+        const rowEl = this.$board.children[this.row];
+        for (let i=0;i<this.cols;i++){
+          const sq = rowEl.children[i];
+          sq.textContent = gArr[i] || '';
+          sq.className = 'sq' + (gArr[i] ? ' filled' : '');
+        }
+      }
+      async revealRow(gGuess, gTarget){
+        const rowEl = this.$board.children[this.row];
+        const statuses = new Array(this.cols).fill('absent');
+        const targetCopy = gTarget.slice();
+        for (let i=0;i<this.cols;i++){ if (gGuess[i] === gTarget[i]) { statuses[i]='correct'; targetCopy[i]=null; } }
+        for (let i=0;i<this.cols;i++){
+          if (statuses[i]==='correct') continue;
+          const idx = targetCopy.indexOf(gGuess[i]);
+          if (idx !== -1) { statuses[i]='present'; targetCopy[idx]=null; }
+        }
+        for (let i=0;i<this.cols;i++){ rowEl.children[i].classList.add('flip'); await new Promise(r=>setTimeout(r,90)); }
+        await new Promise(r=>setTimeout(r,360));
+        for (let i=0;i<this.cols;i++){ const sq=rowEl.children[i]; sq.classList.remove('flip','filled'); sq.classList.add(statuses[i]); }
+        return true;
+      }
+      note(t){ this.$msg.textContent = t || ''; }
+      gameOver(win){
+        this.isOver = true;
+        const title = win ? "🎉 আপনি জিতেছেন!" : "❌ সুযোগ শেষ";
+        const text  = win ? `আপনি ${this.row+1} চেষ্টায় শব্দটি ধরেছেন।` : `সঠিক শব্দটি ছিল: ${this.target}`;
+        this.showModal(title, text);
+      }
+      showStats(){ this.showModal("স্ট্যাটস", `বর্তমান রাউন্ড: ${this.row} • দৈর্ঘ্য: ${this.cols}`, false); }
+      showModal(title, text, showActions=true){
+        this.$modalTitle.textContent = title; this.$modalText.textContent = text;
+        this.$btnShare.style.display = showActions ? '' : 'none';
+        this.$btnAgain.style.display = showActions ? '' : 'none';
+        this.$backdrop.style.display = 'flex';
+      }
+      hideModal(){ this.$backdrop.style.display = 'none'; }
+      shareResult(){
+        let out = `বাংলা ওয়ার্ডল — ${this.cols} অক্ষর (Practice)\n`;
+        this.guesses.forEach(g => {
+          const tcopy = this.gTarget.slice();
+          const status = new Array(this.cols).fill('⬜');
+          for (let i=0;i<this.cols;i++){ if (g[i]===this.gTarget[i]) { status[i]='🟩'; tcopy[i]=null; } }
+          for (let i=0;i<this.cols;i++){ if (status[i]==='🟩') continue; const ix = tcopy.indexOf(g[i]); if (ix!==-1){ status[i]='🟨'; tcopy[ix]=null; } }
+          out += status.join('') + "\n";
+        });
+        out += location.href;
+        if (navigator.share) navigator.share({ text: out }).catch(()=>{});
+        else navigator.clipboard.writeText(out).then(()=> this.note("রেজাল্ট কপি হয়েছে!"), ()=> this.note("কপি করা যায়নি, আবার চেষ্টা করুন।"));
       }
     }
 
-    // --- On-screen keyboard functionality ---
-    const keys = document.querySelectorAll(".key");
-    keys.forEach(key => {
-      key.addEventListener("click", () => {
-        const keyValue = key.dataset.key;
-        if (keyValue === "ENTER") {
-          handleGuess(); // Submit
-        } else if (keyValue === "⌫") {
-          input.value = input.value.slice(0, -1); // Delete last character
-        } else {
-          input.value += keyValue; // Add clicked Bangla letter
-        }
-      });
-    });
+    customElements.define('bangla-wordle', BanglaWordle);
   </script>
 </body>
 </html>
+
